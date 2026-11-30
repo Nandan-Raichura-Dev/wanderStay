@@ -7,6 +7,7 @@ const methodOverride=require("method-override");
 const ejsMate=require("ejs-mate");
 const wrapAsync=require("./utils/wrapAsync");
 const ExpressError=require("./utils/ExpressError");
+const {listingSchema} = require("./schema");
 
 
  const MONGO_URL="mongodb://127.0.0.1:27017/wanderstay";
@@ -34,6 +35,18 @@ async function main(){
     res.send("i am root");
  });
 
+ const validateListing=(req,res,next)=>{
+   let {error}=listingSchema.validate(req.body);// validate the data from the form
+
+      let errMsg=error.details.map(el=>el.message).join(",");// this will join all the error messages in a single string
+
+      if(error){
+         throw new ExpressError(400, errMsg);
+      }else{
+         next();
+      }
+ }
+
  // index route
  app.get("/listings",wrapAsync(async(req,res)=>{// id is supplied form here to all other routes
     const allListings=await Listing.find({});// fetchin from the db
@@ -56,10 +69,8 @@ app.get("/listings/new",(req,res)=>{
  }));
 
  // create
-app.post("/listings",wrapAsync(async (req,res,next)=>{
-     if(!listing){
-      throw new ExpressError(400,"invalid listing data");
-     }
+app.post("/listings", validateListing,wrapAsync(async (req,res,next)=>{// when the call will made to this route , lisiting will be first validated
+      
       const newListing= new Listing(req.body.listing);// creates the new instance
       await newListing.save();
       res.redirect("/listings");
@@ -77,13 +88,9 @@ app.get("/listings/:id/edit",wrapAsync(async(req,res)=>{
 
 //update route
 
-   app.put("/listings/:id",wrapAsync(async(req,res)=>{
+   app.put("/listings/:id",validateListing,wrapAsync(async(req,res)=>{
 
-      if(!listing){
-      throw new ExpressError(400,"invalid listing data");
-       }
-
-          let {id}=req.params;
+         let {id}=req.params;
          await Listing.findByIdAndUpdate(id,{...req.body.listing});//...req.body.listing , this will deconstruct the object form the edit.ejs
          res.redirect(`/listings/${id}`);
    }));
