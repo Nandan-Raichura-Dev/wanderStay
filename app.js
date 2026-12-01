@@ -8,7 +8,7 @@ const ejsMate=require("ejs-mate");
 const wrapAsync=require("./utils/wrapAsync");
 const ExpressError=require("./utils/ExpressError");
 const {listingSchema} = require("./schema");
-
+const Review=require("./models/review");
 
  const MONGO_URL="mongodb://127.0.0.1:27017/wanderstay";
 
@@ -101,6 +101,20 @@ app.get("/listings/:id/edit",wrapAsync(async(req,res)=>{
           let {id}=req.params;
          await Listing.findByIdAndDelete(id);
          res.redirect("/listings");
+   }));
+
+   ///reviews
+   app.post("/listings/:id/reviews",wrapAsync(async(req,res)=>{
+      let listing=await Listing.findById(req.params.id);
+
+      let newReview= new Review(req.body.review);
+
+      listing.reviews.push(newReview);
+
+      await newReview.save();
+      await listing.save();
+      console.log("review added");
+      res.redirect(`/listings/${listing.id}`)
    }));
 
   app.all("/{*splat}", (req, res, next) => {
