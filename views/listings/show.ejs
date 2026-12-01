@@ -2,7 +2,7 @@
 
 <div class="row">
   <div class="col-8 offset-1">
-    <h3 class="mt-3">Listing details</h3>
+    <h3 class="mt-3"><%= listing.title %></h3>
   </div>
 
   <div class="col-6 offset-1">
@@ -10,7 +10,7 @@
       <img src="<%=listing.image.url%>" class="card-img-top show-image" alt="listing_image">
       <div class="card-body">
         <br>
-        <h4 class="card-title"><%= listing.title %></h4>
+        
         <p class="card-text">
           <%= listing.description %><br>
           &#8377;<%= listing.price != null ? listing.price.toLocaleString("en-IN") : "N/A" %><br>
@@ -28,4 +28,24 @@
       </form>
     </div>
   </div>
+
+  <div class="col-8 offset-1 mb-3" >
+    <hr>
+    <h4>Leave a Review</h4>
+    <form>
+      <div class="mb-3">
+        <label for="rating" class="form-label">Rating</label>
+        <input type="range" min="1" max="5" id="rating" name="review[rating]" class="form-range">
+      </div>
+
+      <div class="mb-3">
+        <label for="comment" class="form-label">Comment</label>
+        <textarea name="review[comment]" id="comment" cols="15" rows="7" class="form-control"></textarea>
+      </div>
+
+      <button class="btn btn-dark">Submit</button>
+    </form>
+</div>
+
+
 </div>
