@@ -1,0 +1,53 @@
+const express= require("express");
+const router=express.Router();
+const wrapAsync=require("../utils/wrapAsync");
+const ExpressError=require("../utils/ExpressError");
+const {reviewSchema} = require("../schema");
+const Review=require("../models/review");
+const Listing=require("../models/listing");
+
+
+//validation middleware forr revieww
+const validateReview=(req,res,next)=>{
+   let {error}=reviewSchema.validate(req.body);// validate the data from the form
+
+      
+
+      if(error){
+         let errMsg=error.details.map(el=>el.message).join(",");// this will join all the error messages in a single string
+         throw new ExpressError(400, errMsg);
+      }else{
+         next();
+      }
+ }
+
+
+
+///reviews post route
+   router.post("/",validateReview,wrapAsync(async(req,res)=>{
+      let listing=await Listing.findById(req.params.id);
+
+      let newReview= new Review(req.body.review);
+
+      listing.reviews.push(newReview);
+
+      await newReview.save();
+      await listing.save();
+      console.log("review added");
+      res.redirect(`/listings/${listing.id}`)
+   }));
+
+   //delete review route
+
+   router.delete("/:reviewId",wrapAsync(async(req,res)=>{
+      let {id,reviewId} = req.params;
+
+      await Listing.findByIdAndUpdate(id,{$pull:{reviews:reviewId}});//find the Listing with this _id, and remove this id from its reviews[]array
+
+     await Review.findByIdAndDelete(reviewId);
+
+     res.redirect(`/listings/${id}`);
+
+   }));
+
+   module.exports=router;

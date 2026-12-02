@@ -1,5 +1,6 @@
 const mongoose=require('mongoose');
 const Schema=mongoose.Schema;
+const Review=require("./review");
 
 const listingSchema=new Schema({// schema
     title:{
@@ -30,7 +31,14 @@ const listingSchema=new Schema({// schema
         }
     ]
    
-})
+});
+
+listingSchema.post("findOneAndDelete",async(listing)=>{
+    if(listing){
+    await Review.deleteMany({_id:{$in:listing.reviews}});//delete all reviews whose _id is in the listing.reviews array
+
+    }
+});
 
 const Listing=mongoose.model("Listing",listingSchema);
 
