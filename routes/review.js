@@ -34,6 +34,7 @@ const validateReview=(req,res,next)=>{
       await newReview.save();
       await listing.save();
       console.log("review added");
+       req.flash("success","Successfully added a new Review");
       res.redirect(`/listings/${listing.id}`)
    }));
 
@@ -45,6 +46,8 @@ const validateReview=(req,res,next)=>{
       await Listing.findByIdAndUpdate(id,{$pull:{reviews:reviewId}});//find the Listing with this _id, and remove this id from its reviews[]array
 
      await Review.findByIdAndDelete(reviewId);
+
+      req.flash("success","Successfully deleted a Review");
 
      res.redirect(`/listings/${id}`);
 

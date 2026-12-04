@@ -42,11 +42,12 @@ router.get("/new",(req,res)=>{
  }));
 
 
- // create
+ // create route
  router.post("/", validateListing,wrapAsync(async (req,res,next)=>{// when the call will made to this route , lisiting will be first validated
        
        const newListing= new Listing(req.body.listing);// creates the new instance
        await newListing.save();
+       req.flash("success","Successfully added a new listing");
        res.redirect("/listings");
       
  }));
@@ -56,6 +57,7 @@ router.get("/new",(req,res)=>{
  router.get("/:id/edit",wrapAsync(async(req,res)=>{
        let {id}=req.params;
        const listing=await Listing.findById(id);
+       req.flash("success","Successfully edited the listing");
        res.render("listings/edit.ejs",{listing});
  
  }));
@@ -74,6 +76,7 @@ router.get("/new",(req,res)=>{
     router.delete("/:id",wrapAsync(async(req,res)=>{
            let {id}=req.params;
           await Listing.findByIdAndDelete(id);
+         req.flash("success","Successfully deleted a listing");
           res.redirect("/listings");
     }));
 
