@@ -53,6 +53,7 @@ async function main(){
  
 app.use((req,res,next)=>{
    res.locals.success=req.flash("success");
+    res.locals.error=req.flash("error");
    next();// after this middleware is executed , the control will be passed to next func or routess....
 });
  

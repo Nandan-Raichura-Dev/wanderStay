@@ -38,6 +38,10 @@ router.get("/new",(req,res)=>{
  router.get("/:id",wrapAsync(async(req,res)=>{
     let {id}=req.params;
     const listing=await Listing.findById(id).populate("reviews");// this will populate the reviews in the listing
+    if(!listing){
+      req.flash("error","Cannot find that listing");
+      return res.redirect("/listings"); 
+    }
     res.render("listings/show.ejs",{listing});
  }));
 
@@ -58,6 +62,10 @@ router.get("/new",(req,res)=>{
        let {id}=req.params;
        const listing=await Listing.findById(id);
        req.flash("success","Successfully edited the listing");
+       if(!listing){
+       req.flash("error","Cannot find that listing");
+       return res.redirect("/listings"); 
+      }
        res.render("listings/edit.ejs",{listing});
  
  }));
