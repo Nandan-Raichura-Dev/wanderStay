@@ -39,11 +39,12 @@ router.get("/new",isLoggedIn,(req,res)=>{
  // show route
  router.get("/:id",wrapAsync(async(req,res)=>{
     let {id}=req.params;
-    const listing=await Listing.findById(id).populate("reviews");// this will populate the reviews in the listing
+    const listing=await Listing.findById(id).populate("reviews").populate("owner");// this will populate the reviews in the listing
     if(!listing){
       req.flash("error","Cannot find that listing");
       return res.redirect("/listings"); 
     }
+    console.log(listing);
     res.render("listings/show.ejs",{listing});
  }));
 
@@ -52,6 +53,7 @@ router.get("/new",isLoggedIn,(req,res)=>{
  router.post("/",isLoggedIn, validateListing,wrapAsync(async (req,res,next)=>{// when the call will made to this route , lisiting will be first validated
        
        const newListing= new Listing(req.body.listing);// creates the new instance
+       newListing.owner=req.user._id;
        await newListing.save();
        req.flash("success","Successfully added a new listing");
        res.redirect("/listings");
