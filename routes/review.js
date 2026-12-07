@@ -1,25 +1,12 @@
 const express= require("express");
 const router=express.Router({mergeParams:true});// this is to access the params from the parent route
 const wrapAsync=require("../utils/wrapAsync");
-const ExpressError=require("../utils/ExpressError");
-const {reviewSchema} = require("../schema");
-const Review=require("../models/review");
+const ExpressError=require("../utils/ExpressError");const Review=require("../models/review");
 const Listing=require("../models/listing");
+const {validateReview}=require("../middleware");
 
 
-//validation middleware forr revieww
-const validateReview=(req,res,next)=>{
-   let {error}=reviewSchema.validate(req.body);// validate the data from the form
 
-      
-
-      if(error){
-         let errMsg=error.details.map(el=>el.message).join(",");// this will join all the error messages in a single string
-         throw new ExpressError(400, errMsg);
-      }else{
-         next();
-      }
- }
 
 
 

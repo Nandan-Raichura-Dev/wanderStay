@@ -1,26 +1,12 @@
 const express= require("express");
 const router=express.Router();
 const wrapAsync=require("../utils/wrapAsync");
-const {listingSchema,reviewSchema} = require("../schema");
-const ExpressError=require("../utils/ExpressError");
 const Listing=require("../models/listing");
-const { isLoggedIn, isOwner } = require("../middleware");
+const { isLoggedIn, isOwner ,validateListing} = require("../middleware");
 
 
 
 
-const validateListing=(req,res,next)=>{
-   let {error}=listingSchema.validate(req.body);// validate the data from the form
-
-      
-      if(error){
-         let errMsg=error.details.map(el=>el.message).join(",");// this will join all the error messages in a single string
-
-         throw new ExpressError(400, errMsg);
-      }else{
-         next();
-      }
- };
 
 
 // index route

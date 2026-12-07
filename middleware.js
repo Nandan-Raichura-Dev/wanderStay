@@ -1,4 +1,6 @@
 const Listing = require("./models/listing");
+const {listingSchema,reviewSchema} = require("./schema");
+const ExpressError=require("./utils/ExpressError");
 
 module.exports.isLoggedIn=(req,res,next)=>{
      if(!req.isAuthenticated()){
@@ -29,3 +31,29 @@ module.exports.isOwner =async(req,res,next)=>{
     }
     next();
 }
+
+module.exports.validateListing=(req,res,next)=>{
+   let {error}=listingSchema.validate(req.body);// validate the data from the form
+
+      
+      if(error){
+         let errMsg=error.details.map(el=>el.message).join(",");// this will join all the error messages in a single string
+
+         throw new ExpressError(400, errMsg);
+      }else{
+         next();
+      }
+ };
+
+ module.exports.validateReview=(req,res,next)=>{
+    let {error}=reviewSchema.validate(req.body);// validate the data from the form
+ 
+       
+ 
+       if(error){
+          let errMsg=error.details.map(el=>el.message).join(",");// this will join all the error messages in a single string
+          throw new ExpressError(400, errMsg);
+       }else{
+          next();
+       }
+  }
