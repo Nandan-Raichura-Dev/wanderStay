@@ -23,11 +23,11 @@ const validateReview=(req,res,next)=>{
 
 
 
-///reviews post route
+///reviews post route// using here slash only in the route becz we have applied the express
    router.post("/",validateReview,wrapAsync(async(req,res)=>{
       let listing=await Listing.findById(req.params.id);
 
-      let newReview= new Review(req.body.review);
+      let newReview= new Review(req.body.review);//making new review object
 
       listing.reviews.push(newReview);
 

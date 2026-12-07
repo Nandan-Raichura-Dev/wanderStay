@@ -63,7 +63,6 @@ router.get("/new",isLoggedIn,(req,res)=>{
  router.get("/:id/edit",isLoggedIn,wrapAsync(async(req,res)=>{
        let {id}=req.params;
        const listing=await Listing.findById(id);
-       req.flash("success","Successfully edited the listing");
        if(!listing){
        req.flash("error","Cannot find that listing");
        return res.redirect("/listings"); 
@@ -78,6 +77,7 @@ router.get("/new",isLoggedIn,(req,res)=>{
  
           let {id}=req.params;
           await Listing.findByIdAndUpdate(id,{...req.body.listing});//...req.body.listing , this will deconstruct the object form the edit.ejs
+           req.flash("success","Successfully edited the listing");
           res.redirect(`/listings/${id}`);
     }));
  

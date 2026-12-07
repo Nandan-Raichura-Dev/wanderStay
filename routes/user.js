@@ -4,11 +4,13 @@ const User=require("../models/user");
 const passport = require("passport");
 const wrapAsync=require("../utils/wrapAsync");
 const {savedRedirectUrl}=require("../middleware")
+// all  this signup and login or logout are the function of the authentication
 
 router.get("/signup",(req,res,next)=>{
     res.render("users/signup.ejs");
 });
 
+//signup
 router.post("/signup",wrapAsync(async(req,res,next)=>{
     try{
     let {username,email,password}=req.body;
@@ -35,13 +37,16 @@ router.get("/login",(req,res)=>{
     res.render("users/login.ejs");
 });
 
+//login route
 router.post("/login",savedRedirectUrl,passport.authenticate("local", { failureRedirect: "/login", failureFlash: true }),
    async (req, res) => {
         req.flash("success", "Welcome back!");
-        res.redirect(res.locals.redirectUrl);
+       let redirectUrl=res.locals.redirectUrl ||"/listings";
+       res.redirect(redirectUrl);
     }
 );
 
+//logout
 router.get("/logout",(req,res,next)=>{
     req.logout((err)=>{
         if(err){

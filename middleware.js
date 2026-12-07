@@ -8,7 +8,7 @@ module.exports.isLoggedIn=(req,res,next)=>{
 }
 
 module.exports.savedRedirectUrl=(req,res,next)=>{
-      if(req.session.redirectUrl){
+      if(req.session.redirectUrl){// if it exist we save it si we can make our user redirect to that page(not home page)
         res.locals.redirectUrl=req.session.redirectUrl;
       }
       next();

@@ -60,7 +60,7 @@ async function main(){
  app.use(passport.session());// to use session with passport,and also the all request can know that of which session theyy are part of
  passport.use(new LocalStrategy(User.authenticate()));
 
- passport.serializeUser(User.serializeUser());
+ passport.serializeUser(User.serializeUser());//used for login and logout
  passport.deserializeUser(User.deserializeUser());
 
  
