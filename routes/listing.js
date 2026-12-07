@@ -4,7 +4,9 @@ const wrapAsync=require("../utils/wrapAsync");
 const {listingSchema,reviewSchema} = require("../schema");
 const ExpressError=require("../utils/ExpressError");
 const Listing=require("../models/listing");
-const {isLoggedIn}=require("../middleware");
+const { isLoggedIn, isOwner } = require("../middleware");
+
+
 
 
 const validateListing=(req,res,next)=>{
@@ -62,7 +64,7 @@ router.get("/new",isLoggedIn,(req,res)=>{
  
  // edit route
  
- router.get("/:id/edit",isLoggedIn,wrapAsync(async(req,res)=>{
+ router.get("/:id/edit",isLoggedIn,isOwner,wrapAsync(async(req,res)=>{
        let {id}=req.params;
        const listing=await Listing.findById(id);
        if(!listing){
@@ -75,7 +77,7 @@ router.get("/new",isLoggedIn,(req,res)=>{
  
  //update route
  
-    router.put("/:id",isLoggedIn,validateListing,wrapAsync(async(req,res)=>{
+    router.put("/:id",isLoggedIn,isOwner,validateListing,wrapAsync(async(req,res)=>{
  
           let {id}=req.params;
           await Listing.findByIdAndUpdate(id,{...req.body.listing});//...req.body.listing , this will deconstruct the object form the edit.ejs
@@ -85,7 +87,7 @@ router.get("/new",isLoggedIn,(req,res)=>{
  
     // delete route
  
-    router.delete("/:id",isLoggedIn,wrapAsync(async(req,res)=>{
+    router.delete("/:id",isLoggedIn,isOwner,wrapAsync(async(req,res)=>{
            let {id}=req.params;
           await Listing.findByIdAndDelete(id);
          req.flash("success","Successfully deleted a listing");
