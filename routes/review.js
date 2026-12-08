@@ -3,31 +3,34 @@ const router=express.Router({mergeParams:true});// this is to access the params 
 const wrapAsync=require("../utils/wrapAsync");
 const ExpressError=require("../utils/ExpressError");const Review=require("../models/review");
 const Listing=require("../models/listing");
-const {validateReview}=require("../middleware");
+const {validateReview,isLoggedIn,isAuthor}=require("../middleware");
 
 
 
 
 
 
-///reviews post route// using here slash only in the route becz we have applied the express
-   router.post("/",validateReview,wrapAsync(async(req,res)=>{
+///reviews post route// using here slash only in the route becz we have applied the express routes
+   router.post("/",isLoggedIn,validateReview,wrapAsync(async(req,res)=>{
       let listing=await Listing.findById(req.params.id);
 
       let newReview= new Review(req.body.review);//making new review object
+
+      newReview.author=req.user._id;
+    
 
       listing.reviews.push(newReview);
 
       await newReview.save();
       await listing.save();
-      console.log("review added");
+  
        req.flash("success","Successfully added a new Review");
       res.redirect(`/listings/${listing.id}`)
    }));
 
    //delete review route
 
-   router.delete("/:reviewId",wrapAsync(async(req,res)=>{
+   router.delete("/:reviewId",isLoggedIn,isAuthor,wrapAsync(async(req,res)=>{
       let {id,reviewId} = req.params;
 
       await Listing.findByIdAndUpdate(id,{$pull:{reviews:reviewId}});//find the Listing with this _id, and remove this id from its reviews[]array

@@ -1,4 +1,5 @@
 const Listing = require("./models/listing");
+const Review = require("./models/review");
 const {listingSchema,reviewSchema} = require("./schema");
 const ExpressError=require("./utils/ExpressError");
 
@@ -57,3 +58,16 @@ module.exports.validateListing=(req,res,next)=>{
           next();
        }
   }
+
+  module.exports.isAuthor=async(req,res,next)=>{
+let {id,reviewId}=req.params;
+let review=await Review.findById(reviewId);
+
+if(!review.author.equals(res.locals.currUser._id)){
+   req.flash("error","You are not author of this listing");
+   return res.redirect(`/listings/${id}`);
+}
+
+
+   next();
+  };

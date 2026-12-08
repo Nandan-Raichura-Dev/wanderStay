@@ -13,7 +13,7 @@ const reviewSchema = new Schema({
         default: Date.now
     },
 
-    owner:{
+    author:{
         type: Schema.Types.ObjectId,
         ref:"User",
     },
