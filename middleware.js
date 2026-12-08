@@ -5,7 +5,12 @@ const ExpressError=require("./utils/ExpressError");
 
 module.exports.isLoggedIn=(req,res,next)=>{
      if(!req.isAuthenticated()){
+      if(req.method==="GET"){// redirect only supports get urls 
       req.session.redirectUrl=req.originalUrl;//stroing the url int seesionto be redirected// we will store it in the local becz the passport have right to change 
+      }else if(req.params.id){
+       // for POST/PUT/DELETE, go back to the listing page instead
+            req.session.redirectUrl = `/listings/${req.params.id}`;
+      }
          req.flash("error","You must be logged in to do this opreation!");
         return res.redirect("/login");
       }
@@ -63,8 +68,13 @@ module.exports.validateListing=(req,res,next)=>{
 let {id,reviewId}=req.params;
 let review=await Review.findById(reviewId);
 
+if (!review) {
+        req.flash("error", "Review not found");
+        return res.redirect(`/listings/${id}`);
+    }
+
 if(!review.author.equals(res.locals.currUser._id)){
-   req.flash("error","You are not author of this listing");
+   req.flash("error","You are not author of this Review");
    return res.redirect(`/listings/${id}`);
 }
 

@@ -5,56 +5,21 @@ const passport = require("passport");
 const wrapAsync=require("../utils/wrapAsync");
 const {savedRedirectUrl}=require("../middleware")
 // all  this signup and login or logout are the function of the authentication
+const reviewControllers=require("../controllers/user");
 
-router.get("/signup",(req,res,next)=>{
-    res.render("users/signup.ejs");
-});
+router.get("/signup",reviewControllers.renderSignUp);
 
 //signup
-router.post("/signup",wrapAsync(async(req,res,next)=>{
-    try{
-    let {username,email,password}=req.body;
-    const newUser= new User({email,username});
-    const registerdUser= await User.register(newUser,password);
-    //console.log(registerdUser);
-    req.login(registerdUser,(err)=>{
-        if(err){
-            return next(err);
-        }
-         req.flash("success","User Registered Successfully");
-        res.redirect("/listings");
+router.post("/signup",wrapAsync(reviewControllers.signUp));
 
-    })
-   
-    }catch(err){
-        req.flash("error",err.message);
-        res.redirect("/signup");
-    }
-    
-}));
-
-router.get("/login",(req,res)=>{
-    res.render("users/login.ejs");
-});
+router.get("/login",reviewControllers.loginRender);
 
 //login route
 router.post("/login",savedRedirectUrl,passport.authenticate("local", { failureRedirect: "/login", failureFlash: true }),
-   async (req, res) => {
-        req.flash("success", "Welcome back!");
-       let redirectUrl=res.locals.redirectUrl ||"/listings";
-       res.redirect(redirectUrl);
-    }
+   reviewControllers.login
 );
 
 //logout
-router.get("/logout",(req,res,next)=>{
-    req.logout((err)=>{
-        if(err){
-           return next(err);
-        }
-        req.flash("success","You are logged out");
-        res.redirect("/listings");
-    })
-});
+router.get("/logout",reviewControllers.logout);
 
 module.exports=router;
