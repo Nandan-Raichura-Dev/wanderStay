@@ -18,12 +18,48 @@
       </div>
 
       <div class="mb-3">
-        <label for="password" class="form-label">Password</label>
-        <input name="password" placeholder="enter password" id="password" type="password" class="form-control" required />
-        <div class="valid-feedback">Looks Good</div>
-      </div>
+  <label for="password" class="form-label">Password</label>
+  <input name="password" id="password" type="password" class="form-control"
+         placeholder="enter password" autocomplete="new-password" required />
+  <ul id="pw-rules" class="list-unstyled small mt-2 mb-0">
+    <li data-rule="len">At least 6 characters</li>
+    <li data-rule="lower">One lowercase letter</li>
+    <li data-rule="upper">One capital letter</li>
+    <li data-rule="digit">One digit</li>
+    <li data-rule="special">One special character</li>
+  </ul>
+</div>
 
       <button class="btn btn-dark" type="submit">Sign Up</button>
     </form>
   </div>
 </div>
+
+<style>
+  #pw-rules li { color: #717171; }
+  #pw-rules li::before { content: "✗ "; }
+  #pw-rules li.ok { color: #198754; }
+  #pw-rules li.ok::before { content: "✓ "; }
+</style>
+
+<script>
+  const pw = document.getElementById("password");
+  const checks = {
+    len:     (v) => v.length >= 6,
+    lower:   (v) => /[a-z]/.test(v),
+    upper:   (v) => /[A-Z]/.test(v),
+    digit:   (v) => /\d/.test(v),
+    special: (v) => /[^A-Za-z0-9]/.test(v),
+  };
+
+  pw.addEventListener("input", () => {
+    document.querySelectorAll("#pw-rules li").forEach((li) => {
+      li.classList.toggle("ok", checks[li.dataset.rule](pw.value));
+    });
+  });
+
+  pw.form.addEventListener("submit", (e) => {
+    const allOk = Object.values(checks).every((fn) => fn(pw.value));
+    if (!allOk) e.preventDefault(); // block submit until every rule is green
+  });
+</script>

@@ -1,9 +1,27 @@
 const Listing=require("../models/listing");
+const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
+const mapToken= process.env.MAP_TOKEN;
+const geocodingClient = mbxGeocoding({ accessToken: mapToken });
+const categories = require("../utils/categories");
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-module.exports.index =async(req,res)=>{// id is supplied form here to all other routes
-    const allListings=await Listing.find({});// fetchin from the db
-    res.render("listings/index.ejs",{allListings});
- }
+
+module.exports.index = async (req, res) => {
+  let category = typeof req.query.category === "string" ? req.query.category : "";
+  if (!categories.some((c) => c.name === category)) category = "";
+
+  const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 60) : "";
+
+  const filter = {};
+  if (category) filter.category = category;
+  if (q) {
+    const rx = new RegExp(escapeRegex(q), "i");
+    filter.$or = [{ title: rx }, { location: rx }, { country: rx }];
+  }
+
+  const allListings = await Listing.find(filter);
+  res.render("listings/index.ejs", { allListings, category, q });
+};
 
  module.exports.renderNewForm=(req,res)=>{
      res.render("listings/new.ejs");
@@ -23,9 +41,26 @@ module.exports.index =async(req,res)=>{// id is supplied form here to all other 
   }
 
   module.exports.createListing=async (req,res,next)=>{// when the call will made to this route , lisiting will be first validated
-         
+        let response=await geocodingClient.forwardGeocode({
+            query: req.body.listing.location,
+            limit: 1
+            })
+            .send();
+
+            if (!response.body.features.length) {
+            req.flash("error", "Could not find that location. Try a more specific one.");
+            return res.redirect("/listings/new");
+          }
+        
+        
          const newListing= new Listing(req.body.listing);// creates the new instance
          newListing.owner=req.user._id;
+          newListing.geometry = response.body.features[0].geometry;
+
+        if (req.file) {
+            newListing.image = { url: req.file.path, filename: req.file.filename };
+        }
+
          await newListing.save();
          req.flash("success","Successfully added a new listing");
          res.redirect("/listings");
@@ -46,7 +81,24 @@ module.exports.index =async(req,res)=>{// id is supplied form here to all other 
     module.exports.updateListing=async(req,res)=>{
      
         let {id}=req.params;
-        await Listing.findByIdAndUpdate(id,{...req.body.listing});//...req.body.listing , this will deconstruct the object form the edit.ejs
+        let listing = await Listing.findByIdAndUpdate(id,{...req.body.listing});//...req.body.listing , this will deconstruct the object form the edit.ejs
+
+        const response = await geocodingClient.forwardGeocode({
+            query: req.body.listing.location,
+            limit: 1
+        }).send();
+
+        if (response.body.features.length) {
+        listing.geometry = response.body.features[0].geometry;
+        }
+
+
+         if (req.file) {
+            listing.image = { url: req.file.path, filename: req.file.filename };
+           
+        }
+
+        await listing.save();
         req.flash("success","Successfully edited the listing");
         res.redirect(`/listings/${id}`);
         }

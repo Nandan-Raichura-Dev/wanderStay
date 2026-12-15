@@ -5,16 +5,12 @@
     <br>
     <h2>Edit your listing</h2>
 
-    <form method="POST" action="/listings/<%=listing._id%>?_method=PUT" novalidate class="needs-validation"  >
+    <form method="POST" action="/listings/<%=listing._id%>?_method=PUT" enctype="multipart/form-data" novalidate class="needs-validation">
+
       <div class="mb-3">
         <label for="title" class="form-label">Title</label>
-        <input id="title" 
-        name="listing[title]" 
-        value="<%=listing.title%>" 
-        type="text" 
-        class="form-control" 
-        required>
-         <div class="valid-feedback">Title Looks Good</div>
+        <input id="title" name="listing[title]" value="<%=listing.title%>" type="text" class="form-control" required>
+        <div class="valid-feedback">Title Looks Good</div>
       </div>
 
       <div class="mb-3">
@@ -24,29 +20,44 @@
       </div>
 
       <div class="mb-3">
-        <label for="image" class="form-label">Image-Link</label>
-        <input id="image" name="listing[image][url]" value="<%=listing.image.url%>" type="url" class="form-control" required>
-         <div class="invalid-feedback">Please add image of the property</div>
+        <label for="category" class="form-label">Category</label>
+        <select name="listing[category]" id="category" class="form-select" required>
+          <option value="" disabled <%= !listing.category ? "selected" : "" %>>Choose a category</option>
+          <% for (let c of categories) { %>
+            <option value="<%= c.name %>" <%= listing.category === c.name ? "selected" : "" %>><%= c.name %></option>
+          <% } %>
+        </select>
+        <div class="invalid-feedback">Please choose a category</div>
+    </div>
+
+      <div class="mb-3">
+        <p>Current image:</p>
+        <img src="<%= listing.image.url %>" style="height:100px" alt="current image">
+      </div>
+
+      <div class="mb-3">
+        <label for="image" class="form-label">Upload new image (optional)</label>
+        <input id="image" name="listing[image]" type="file" class="form-control" accept="image/png, image/jpeg">
       </div>
 
       <div class="row">
         <div class="mb-3 col-md-4">
           <label for="price" class="form-label">Price</label>
           <input id="price" name="listing[price]" value="<%=listing.price%>" type="number" class="form-control" required>
-           <div class="invalid-feedback">Please enter valid price</div>
+          <div class="invalid-feedback">Please enter valid price</div>
         </div>
 
         <div class="mb-3 col-md-8">
           <label for="country" class="form-label">Country</label>
           <input id="country" name="listing[country]" value="<%=listing.country%>" type="text" class="form-control" required>
+          <div class="invalid-feedback">Please Enter the country name</div>
         </div>
-        <div class="invalid-feedback">Please Enter the country name</div>
       </div>
 
       <div class="mb-3">
         <label for="location" class="form-label">Location</label>
         <input id="location" name="listing[location]" value="<%=listing.location%>" type="text" class="form-control" required>
-          <div class="invalid-feedback">Please Enter the location</div>
+        <div class="invalid-feedback">Please Enter the location</div>
       </div>
 
       <button class="btn btn-dark add-btn mb-4">Edit</button>

@@ -19,40 +19,82 @@ body {
 }
 
 /* footer */
-
-.f-info-links a{
-    text-decoration:none;
-    color:#222222;
-    
+.site-footer {
+  background-color: #f7f7f7;
+  border-top: 1px solid #ddd;
+  margin-top: 3rem;
+  padding-top: 3rem;
+  color: #222;
 }
 
-.f-info-links a:hover{
-    text-decoration:underline;
+.footer-brand {
+  font-size: 1.4rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: #222;
+}
+.footer-brand i { color: #fe424d; }
+
+.footer-about {
+  margin: 0.8rem 0 1rem;
+  color: #717171;
+  max-width: 22rem;
+  font-size: 0.9rem;
 }
 
-.f-info-links, .f-info-social,.f-info-brand{
-    width: 100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+.footer-social a {
+  font-size: 1.8rem;
+  margin-right: 0.8rem;
+  color: #222;
+  transition: color 0.2s, transform 0.2s;
+}
+.footer-social a:hover { color: #fe424d; transform: translateY(-2px); }
+
+.footer-heading {
+  font-weight: 600;
+  margin-bottom: 0.9rem;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.footer-links li { margin-bottom: 0.5rem; }
+.footer-links a {
+  color: #717171;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.footer-links a:hover { color: #222; text-decoration: underline; }
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 2.5rem;
+  padding: 1.2rem 0;
+  border-top: 1px solid #ddd;
+  font-size: 0.85rem;
+  color: #717171;
+}
+.footer-bottom-links a {
+  margin-left: 1.2rem;
+  color: #717171;
+  text-decoration: none;
+}
+.footer-bottom-links a:hover { color: #222; text-decoration: underline; }
+
+@media (max-width: 576px) {
+  .footer-bottom { flex-direction: column; text-align: center; }
+  .footer-bottom-links a { margin: 0 0.6rem; }
 }
 
 
 
-.f-info-social a{
-     font-size:3rem;
-    margin-right:0.8rem;
-}
 
-.f-info{
-    display:flex;
-    text-align: center;
-    height:8rem;
-    background-color:#ebebeb;
-    flex-wrap:wrap;
-    justify-content:center;
-    align-items:space-evenly;
-}
+
 .listing-card{
     border:none !important;
     margin-bottom:1rem;
@@ -122,9 +164,117 @@ body {
  
 }
 
-.edit-btns{
- color:#fe424d !important;
-   
+.edit-btns {
+  background-color: #fe424d;
+  border: 1px solid #fe424d;
+  color: #fff !important;
+  font-weight: 500;
 }
 
+.edit-btns:hover,
+.edit-btns:focus {
+  background-color: #e0343f;
+  border-color: #e0343f;
+  color: #fff !important;
+}
+
+/* map */
+
+#map{
+    height: 400px;
+    width: 80vh;
+}
+
+
+/* search bar */
+.search-form {
+  display: flex;
+  align-items: center;
+}
+.search-input {
+  border-radius: 2rem 0 0 2rem;
+  width: 18rem;
+  max-width: 100%;
+}
+.search-btn {
+  background-color: #fe424d;
+  color: #fff;
+  border-radius: 0 2rem 2rem 0;
+}
+.search-btn:hover { background-color: #e0343f; color: #fff; }
+
+/* the navbar had a fixed height, which breaks the mobile menu */
+@media (max-width: 767px) {
+  .navbar { height: auto; }
+  .search-input { width: 100%; }
+  .search-form { width: 100%; }
+}
+
+/* show page */
+.show-title { font-weight: 600; }
+
+.show-hero {
+  width: 100%;
+  height: 26rem;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+.show-details { margin-top: 1.5rem; }
+.show-desc { line-height: 1.7; color: #333; }
+
+.category-badge {
+  background-color: #fe424d;
+  font-weight: 500;
+  padding: 0.45rem 0.8rem;
+  border-radius: 2rem;
+}
+
+/* sticky price card */
+.price-card {
+  position: sticky;
+  top: 6.5rem;               /* just below the 5rem sticky navbar */
+  border: 1px solid #ddd;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+.price-main { font-size: 1.7rem; font-weight: 700; }
+.price-main span { font-size: 1rem; font-weight: 400; color: #717171; }
+.price-meta li { margin-bottom: 0.5rem; }
+.price-meta i { width: 1.2rem; color: #fe424d; }
+
+.owner-actions { display: flex; gap: 0.75rem; }
+
+/* reviews */
+.review-form {
+  border: 1px solid #ddd;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  max-width: 40rem;
+}
+.review-card {
+  height: 100%;
+  border: 1px solid #ddd;
+  border-radius: 1rem;
+  padding: 1.1rem;
+}
+
+/* map (skip if you already have this rule) */
+#map { height: 400px; width: 100%; border-radius: 1rem; }
+
+/* phones and tablets: stop sticking, shorter image */
+@media (max-width: 991px) {
+  .price-card { position: static; }
+  .show-hero { height: 16rem; }
+}
+
+
+.dev-credit a {
+  color: #222;
+  font-weight: 600;
+  text-decoration: none;
+}
+.dev-credit a i { color: #0a66c2; margin-left: 0.25rem; } /* LinkedIn blue */
+.dev-credit a:hover { color: #fe424d; }
 

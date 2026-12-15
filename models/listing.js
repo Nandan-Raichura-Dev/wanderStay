@@ -1,6 +1,8 @@
 const mongoose=require('mongoose');
 const Schema=mongoose.Schema;
 const Review=require("./review");
+const { string } = require('joi');
+const categories = require("../utils/categories");
 
 const listingSchema=new Schema({// schema
     title:{
@@ -14,15 +16,13 @@ const listingSchema=new Schema({// schema
     ,
     description:String,
     image: {
-        filename: String,
-        url: {
-            type: String,
-            set: (v) => (v === "" ? "defaultLink" : v),
-        },
+       url:String,
+       filename:String,
     },// usl
     price:Number,
     location:String,
     country:String,
+    category: { type: String, enum: categories.map(c => c.name) },
     reviews:[
         {
         type:Schema.Types.ObjectId,
@@ -34,6 +34,11 @@ const listingSchema=new Schema({// schema
         type:Schema.Types.ObjectId,
         ref:"User",
     },
+
+    geometry: {
+    type: { type: String, enum: ["Point"] },
+    coordinates: { type: [Number] },
+},
    
 });
 

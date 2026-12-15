@@ -5,7 +5,7 @@
     <div class="col-8 offset-2">
         <br>
     <h2> Create New List</h2>
-    <form method="POST" action="/listings" novalidate class="needs-validation" >
+    <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
         <div class="mb-3">
         <label for="title" class="form-label">Title</label>
         <input 
@@ -30,15 +30,26 @@
         </div>
 
         <div class="mb-3">
-        <label for="image" class="form-label">Image-Link</label>
-        <input 
-        name="listing[image][url]" 
-        placeholder="enter image url" 
-        type="text"
-        class="form-control"
-        required
-        >
-         <div class="invalid-feedback">Please add image of the property</div>
+        <label for="category" class="form-label">Category</label>
+        <select name="listing[category]" id="category" class="form-select" required>
+        <option value="" disabled selected>Choose a category</option>
+        <% for (let c of categories) { %>
+        <option value="<%= c.name %>"><%= c.name %></option>
+            <% } %>
+        </select>
+        <div class="invalid-feedback">Please choose a category</div>
+        </div>
+
+            
+        <div class="mb-3">
+        <label for="image" class="form-label">Upload Image</label>
+        <input
+            id="image"
+            name="listing[image]"
+            type="file"
+            class="form-control"
+            accept="image/png, image/jpeg"
+        />
         </div>
 
         <div class="row">

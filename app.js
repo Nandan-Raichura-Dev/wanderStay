@@ -1,3 +1,8 @@
+if(process.env.NODE_ENV != "production"){
+require('dotenv').config();
+}
+
+
 const express=require('express');
 const app=express();
 const mongoose=require('mongoose');
@@ -10,6 +15,7 @@ const passport=require("passport");
 const LocalStrategy=require("passport-local");
 const User=require("./models/user");
 const ExpressError = require("./utils/ExpressError");
+const categories = require("./utils/categories");
 
 const listingsRouter=require("./routes/listing");
 const reviewsRouter=require("./routes/review");
@@ -49,9 +55,8 @@ async function main(){
    }
  };
 
- app.get("/",(req,res)=>{
-    res.send("i am root");
- });
+   app.get("/", (req, res) => res.redirect("/listings"));
+
 
  app.use(session(sessionOptions));//flash annd session middleware
  app.use(flash());
@@ -68,6 +73,7 @@ app.use((req,res,next)=>{
    res.locals.success=req.flash("success");
     res.locals.error=req.flash("error");
     res.locals.currUser=req.user;
+    res.locals.categories = categories;
    next();// after this middleware is executed , the control will be passed to next func or routess
 });
  

@@ -1,18 +1,62 @@
-<footer>
-<div class="f-info">
-<div class="f-info-social">
-<i class="fa-brands fa-square-facebook"></i>
-<i class="fa-brands fa-square-instagram"></i>
-<i class="fa-brands fa-linkedin"></i>
+<footer class="site-footer">
+  <div class="container">
+    <div class="row gy-4 footer-top">
 
-</div>
+      <div class="col-lg-4 col-md-6">
+        <a href="/" class="footer-brand"><i class="fa-regular fa-compass"></i> WanderStay</a>
+        <p class="footer-about">Find unique stays and experiences around the world, from beach villas to mountain cabins.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook"><i class="fa-brands fa-square-facebook"></i></a>
+          <a href="#" aria-label="Instagram"><i class="fa-brands fa-square-instagram"></i></a>
+          <a href="https://www.linkedin.com/in/nandan-raichura/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+        </div>
+      </div>
 
-<div class="f-info-brand"> &copy; WanderStay Private Limited</div>
+      <div class="col-lg- col-md-6 col-6">
+        <h6 class="footer-heading">Explore</h6>
+        <ul class="footer-links">
+          <li><a href="/listings">All listings</a></li>
+          <% for (let c of categories.slice(0, 5)) { %>
+            <li><a href="/listings?category=<%= encodeURIComponent(c.name) %>"><%= c.name %></a></li>
+          <% } %>
+        </ul>
+      </div>
 
-<div class="f-info-links">
-<a href="/privacy">Privacy</a>
-<a href="/terms">Terms</a>
-</div>
+      <div class="col-lg-2 col-md-6 col-6">
+        <h6 class="footer-heading">Hosting</h6>
+        <ul class="footer-links">
+          <li><a href="/listings/new">Add your listing</a></li>
+          <li><a href="/signup">Create account</a></li>
+          <li><a href="/login">Log in</a></li>
+        </ul>
+      </div>
 
-</div>
+      <div class="col-lg-3 col-md-6">
+        <h6 class="footer-heading">Support</h6>
+        <ul class="footer-links">
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+          <li><a href="mailto:support@wanderstay.com">support@wanderstay.com</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; <%= new Date().getFullYear() %> WanderStay Private Limited</span>
+
+      <span class="dev-credit">
+        Developed by
+        <a href="https://www.linkedin.com/in/nandan-raichura/" target="_blank" rel="noopener noreferrer">
+          Nandan Raichura <i class="fa-brands fa-linkedin"></i>
+        </a>
+      </span>
+
+      <span class="footer-bottom-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </span>
+    </div>
+
+  </div>
 </footer>

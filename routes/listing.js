@@ -4,6 +4,9 @@ const wrapAsync=require("../utils/wrapAsync");
 const Listing=require("../models/listing");
 const { isLoggedIn, isOwner ,validateListing} = require("../middleware");
 const listingController=require("../controllers/listings");
+const multer  = require('multer');
+const {storage}=require("../cloudConfig");
+const upload = multer({ storage, limits: { fileSize: 2 * 1024 * 1024 } }); // 2 MB max
 
 
 
@@ -24,7 +27,8 @@ router.get("/new",isLoggedIn,listingController.renderNewForm);
 
 
  // create route
- router.post("/",isLoggedIn, validateListing,wrapAsync(listingController.createListing));
+router.post("/", isLoggedIn, upload.single("listing[image]"), validateListing, wrapAsync(listingController.createListing));
+
  
  // edit route
  
@@ -32,8 +36,8 @@ router.get("/new",isLoggedIn,listingController.renderNewForm);
  
  //update route
  
-    router.put("/:id",isLoggedIn,isOwner,validateListing,wrapAsync(listingController.updateListing));
- 
+   router.put("/:id", isLoggedIn, isOwner, upload.single("listing[image]"), validateListing, wrapAsync(listingController.updateListing));
+   
     // delete route
  
     router.delete("/:id",isLoggedIn,isOwner,wrapAsync(listingController.deleteListing));
