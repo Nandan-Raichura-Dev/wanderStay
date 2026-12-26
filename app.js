@@ -10,6 +10,7 @@ const path=require("path");
 const methodOverride=require("method-override");
 const ejsMate=require("ejs-mate");
 const session=require("express-session");
+const { MongoStore } = require('connect-mongo');
 const flash=require("connect-flash");
 const passport=require("passport");
 const LocalStrategy=require("passport-local");
@@ -22,18 +23,17 @@ const reviewsRouter=require("./routes/review");
 const userRouter=require("./routes/user");
 
 
- const MONGO_URL="mongodb://127.0.0.1:27017/wanderstay";
+ const dbUrl = process.env.ATLASDB_URL;
 
 main()
 .then(()=>{
     console.log("db connected");
 })
 .catch((err)=>{
-console.log(err);
+    console.log("DB CONNECTION ERROR:", err);   // make sure you're actually seeing full error output
 });
-
 async function main(){
- await mongoose.connect(MONGO_URL); 
+ await mongoose.connect(dbUrl); 
  }
 
  app.set("view engine","ejs");
@@ -44,8 +44,19 @@ async function main(){
  app.use(express.static(path.join(__dirname,"/public")));
  app.use(express.urlencoded({extended:true}));
 
- const sessionOptions={
-   secret:"mysupersecret",
+  const store=MongoStore.create({
+       mongoUrl:dbUrl ,// by adding this url now our seesion related info will be stored in atlas 
+       secret:process.env.SECRET,
+       touchAfter:24*3600,
+   });
+
+   store.on("error", ()=>{
+      console.log("ERROR IN MONGO SESSION STORE");
+   })
+
+ const sessionOptions={//createing express seesion
+   store,
+   secret: process.env.SECRET,
    resave:false,
    saveUninitialized:true,
    cookie:{
@@ -55,7 +66,9 @@ async function main(){
    }
  };
 
-   app.get("/", (req, res) => res.redirect("/listings"));
+app.get("/", (req, res) => res.redirect("/listings"));
+
+  
 
 
  app.use(session(sessionOptions));//flash annd session middleware
